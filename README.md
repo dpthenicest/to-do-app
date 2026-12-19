@@ -15,11 +15,16 @@ appear from any browser or device.
   - Clear error messages for invalid credentials, duplicate accounts, empty
     fields, and short passwords.
 - **Lists**
-  - Create, rename, and delete lists (deletion asks for confirmation).
-  - Each list card shows its open-item count.
+  - Create, rename, and delete lists (deletion uses an accessible confirmation modal).
+  - Each list card shows its open-item count and any overdue-item count.
 - **Items**
-  - Add items, edit item text, mark done / not done, delete items.
+  - Add items with optional due dates, edit item text and due date, mark done / not done, delete items.
+  - Overdue open items are highlighted with their formatted due date and an **Overdue** badge; items due today are marked **Today**.
+  - Reorder items via drag-and-drop (desktop) or up/down buttons (mobile), persisted in PostgreSQL.
+  - Filter items by **All**, **Open**, or **Done**, and remove finished items with **Clear completed**.
   - Done items are struck through and sorted below open items.
+- **Appearance**
+  - Dark / Light mode toggle saved in `localStorage` with system-preference fallback and no flash on reload.
 - **Security / data isolation**
   - Passwords are hashed with bcrypt.
   - Every list and item query is scoped by the signed-in user's id, so a user

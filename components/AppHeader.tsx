@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { logoutAction } from "@/lib/actions/auth";
 import type { SessionUser } from "@/lib/auth";
 
@@ -9,10 +10,14 @@ export default function AppHeader({ user }: { user: SessionUser }) {
         <Link href="/lists" className="text-lg font-bold text-gray-900 dark:text-gray-100">
           ✅ To-Do
         </Link>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-600 dark:text-gray-400" data-testid="current-user">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span
+            className="max-w-[140px] truncate text-sm text-gray-600 dark:text-gray-400 sm:max-w-[220px]"
+            data-testid="current-user"
+          >
             {user.username}
           </span>
+          <ThemeToggle />
           <form action={logoutAction}>
             <button
               type="submit"

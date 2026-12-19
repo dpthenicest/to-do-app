@@ -13,6 +13,7 @@ interface ListRow {
   name: string;
   open_count: string;
   total_count: string;
+  overdue_count: string;
 }
 
 export default async function ListsPage() {
@@ -22,7 +23,8 @@ export default async function ListsPage() {
     `SELECT l.id,
             l.name,
             COUNT(i.id) FILTER (WHERE i.done = FALSE) AS open_count,
-            COUNT(i.id) AS total_count
+            COUNT(i.id) AS total_count,
+            COUNT(i.id) FILTER (WHERE i.done = FALSE AND i.due_date < CURRENT_DATE) AS overdue_count
      FROM lists l
      LEFT JOIN items i ON i.list_id = l.id
      WHERE l.user_id = $1
@@ -49,44 +51,54 @@ export default async function ListsPage() {
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {result.rows.map((list) => (
-              <li
-                key={list.id}
-                className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <Link
-                    href={`/lists/${list.id}`}
-                    className="min-w-0 flex-1"
-                  >
-                    <span className="block truncate font-medium text-blue-700 hover:underline dark:text-blue-400">
-                      {list.name}
-                    </span>
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {Number(list.open_count) === 0
-                        ? "All done 🎉"
-                        : `${list.open_count} open item${Number(list.open_count) === 1 ? "" : "s"}`}
-                      {" · "}
-                      {list.total_count} total
-                    </span>
-                  </Link>
-                  <ConfirmForm
-                    action={deleteListAction}
-                    message={`Delete the list "${list.name}" and all of its items? This cannot be undone.`}
-                    className="shrink-0"
-                  >
-                    <input type="hidden" name="listId" value={list.id} />
-                    <button
-                      type="submit"
-                      aria-label={`Delete list ${list.name}`}
-                      className="rounded-md border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/30"
+            {result.rows.map((list) => {
+              const openCount = Number(list.open_count);
+              const totalCount = Number(list.total_count);
+              const overdueCount = Number(list.overdue_count);
+
+              return (
+                <li
+                  key={list.id}
+                  className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/lists/${list.id}`}
+                      className="min-w-0 flex-1"
+                    >
+                      <span className="block truncate font-medium text-blue-700 hover:underline dark:text-blue-400">
+                        {list.name}
+                      </span>
+                      <span className="block text-sm text-gray-600 dark:text-gray-400">
+                        {totalCount === 0
+                          ? "No items yet"
+                          : openCount === 0
+                            ? "All done 🎉"
+                            : `${openCount} open item${openCount === 1 ? "" : "s"}`}
+                        {totalCount > 0 ? ` · ${totalCount} total` : null}
+                      </span>
+                      {overdueCount > 0 ? (
+                        <span className="mt-1 inline-block rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                          {overdueCount} overdue
+                        </span>
+                      ) : null}
+                    </Link>
+                    <ConfirmForm
+                      action={deleteListAction}
+                      title="Delete list?"
+                      message={`Delete "${list.name}" and all of its items? This cannot be undone.`}
+                      confirmLabel="Delete list"
+                      className="shrink-0"
+                      fields={<input type="hidden" name="listId" value={list.id} />}
+                      triggerAriaLabel={`Delete list ${list.name}`}
+                      triggerClassName="rounded-md border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/30"
                     >
                       Delete
-                    </button>
-                  </ConfirmForm>
-                </div>
-              </li>
-            ))}
+                    </ConfirmForm>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </main>

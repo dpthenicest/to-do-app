@@ -30,8 +30,13 @@ CREATE TABLE IF NOT EXISTS items (
   list_id    INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
   text       TEXT NOT NULL,
   done       BOOLEAN NOT NULL DEFAULT FALSE,
+  due_date   DATE,
+  position   INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE items ADD COLUMN IF NOT EXISTS due_date DATE;
+ALTER TABLE items ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS lists_user_id_idx ON lists(user_id);
 CREATE INDEX IF NOT EXISTS items_list_id_idx ON items(list_id);
@@ -41,7 +46,13 @@ let schemaReady: Promise<void> | null = null;
 
 function ensureSchema(): Promise<void> {
   if (!schemaReady) {
-    schemaReady = pool.query(SCHEMA_SQL).then(() => undefined);
+    schemaReady = pool
+      .query(SCHEMA_SQL)
+      .then(() => undefined)
+      .catch((err) => {
+        schemaReady = null;
+        throw err;
+      });
   }
   return schemaReady;
 }

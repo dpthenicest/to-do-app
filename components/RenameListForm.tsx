@@ -16,11 +16,11 @@ export default function RenameListForm({
   const [name, setName] = useState(currentName);
 
   return (
-    <div className="flex flex-1 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       {editing ? (
         <form
           action={renameListAction}
-          className="flex flex-1 flex-wrap items-center gap-2"
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
           onSubmit={() => setEditing(false)}
         >
           <input type="hidden" name="listId" value={listId} />
@@ -31,7 +31,7 @@ export default function RenameListForm({
             autoFocus
             maxLength={100}
             required
-            className="flex-1 min-w-0 rounded-md border border-gray-300 bg-white px-2 py-1 text-lg font-semibold text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-lg font-semibold text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
           <button
             type="submit"
@@ -52,12 +52,15 @@ export default function RenameListForm({
         </form>
       ) : (
         <>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100 sm:text-2xl">
+          <h1 className="min-w-0 break-words text-xl font-semibold text-gray-900 dark:text-gray-100 sm:text-2xl">
             {currentName}
           </h1>
           <button
             type="button"
-            onClick={() => setEditing(true)}
+            onClick={() => {
+              setName(currentName);
+              setEditing(true);
+            }}
             aria-label="Rename list"
             className="rounded-md border border-gray-300 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
           >
