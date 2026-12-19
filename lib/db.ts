@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, type QueryResult, type QueryResultRow } from "pg";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -46,7 +46,10 @@ function ensureSchema(): Promise<void> {
   return schemaReady;
 }
 
-export async function query(text: string, params: unknown[] = []) {
+export async function query<R extends QueryResultRow = QueryResultRow>(
+  text: string,
+  params: unknown[] = [],
+): Promise<QueryResult<R>> {
   await ensureSchema();
-  return pool.query(text, params);
+  return pool.query<R>(text, params);
 }
