@@ -110,3 +110,9 @@ on first use.
 - `lib/actions/` – server actions for auth and lists/items CRUD.
 - `app/` – routes: `/login`, `/signup`, `/lists`, `/lists/[id]`.
 - `components/` – client components (forms, inline editing, confirm dialogs).
+
+## Test Account
+
+- Account Username: atf_account_1
+- Account Password: vu5RXp3SjYPaFPn
+- Live URL: https://to-do-app-eh8n.onrender.com
