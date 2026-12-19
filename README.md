@@ -95,11 +95,11 @@ npm start
 
 ## Hosting
 
-A standard Node.js host works: any platform that runs `npm run build` and
-`npm start` (Vercel, Render, Railway, Fly.io, a VPS, Docker, etc.). Provide the
-`DATABASE_URL` and `JWT_SECRET` environment variables pointing at a reachable
-PostgreSQL instance (managed Postgres works fine) and no other setup is needed;
-the schema is applied automatically on first use.
+The app was deployed on Render: the web service runs `npm run build` and
+`npm start` there, and the PostgreSQL instance it connects to is Render's
+managed Postgres. The `DATABASE_URL` and `JWT_SECRET` environment variables are
+configured on the Render service; the database schema was applied automatically
+on first use.
 
 ## Project layout
 
