@@ -1,0 +1,14 @@
+--- /lists signed in
+1 open item
+E2E List
+__e2e_owner__
+--- /lists/2 status
+200
+--- /lists/2 content
+1 open item
+e2e done item
+e2e open item
+--- /lists/3 (other user's list) status
+404
+--- /login while signed in
+307 http://localhost:3000/lists

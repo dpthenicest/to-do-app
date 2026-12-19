@@ -3,6 +3,14 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/jwt";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Let Server Action POSTs pass through so actions handle auth redirects
+  // with Next.js's x-action-redirect header instead of a 307 to HTML
+  // (which causes "An unexpected response was received from the server.").
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const userId = await verifySessionToken(token);
 

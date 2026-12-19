@@ -39,7 +39,7 @@ export async function createSession(userId: number): Promise<void> {
 
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  jar.delete({ name: SESSION_COOKIE, path: "/" });
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
