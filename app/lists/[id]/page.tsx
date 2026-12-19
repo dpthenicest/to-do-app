@@ -8,6 +8,8 @@ import { requireUser } from "@/lib/auth";
 import { addItemAction, deleteListAction } from "@/lib/actions/lists";
 import { query } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }

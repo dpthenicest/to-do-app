@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# To-Do App
 
-## Getting Started
+A simple multi-user to-do lists app. Each signed-in user manages their own
+lists and items; data is stored server-side in PostgreSQL, so the same lists
+appear from any browser or device.
 
-First, run the development server:
+## Features
+
+- **Authentication**
+  - Sign up with an email or username and a password.
+  - Log in / log out.
+  - Sessions are signed JWTs stored in an `httpOnly` cookie and persist across
+    page refreshes until logout or expiry (7 days).
+  - Signed-out visitors are redirected away from list pages.
+  - Clear error messages for invalid credentials, duplicate accounts, empty
+    fields, and short passwords.
+- **Lists**
+  - Create, rename, and delete lists (deletion asks for confirmation).
+  - Each list card shows its open-item count.
+- **Items**
+  - Add items, edit item text, mark done / not done, delete items.
+  - Done items are struck through and sorted below open items.
+- **Security / data isolation**
+  - Passwords are hashed with bcrypt.
+  - Every list and item query is scoped by the signed-in user's id, so a user
+    cannot read or modify another user's data even by editing URLs or forging
+    requests (foreign ids simply miss every query).
+- **Responsive** UI works on phone screens and desktops (Tailwind CSS).
+
+## Stack
+
+- [Next.js](https://nextjs.org/) 16 (App Router, TypeScript, Server Actions)
+- [Tailwind CSS](https://tailwindcss.com/) 4
+- [PostgreSQL](https://www.postgresql.org/) via the `pg` driver
+- JWT sessions ([jose](https://github.com/panva/jose)) in httpOnly cookies
+- [bcryptjs](https://github.com/dcodeIO/bcrypt.js) password hashing
+
+## Getting started
+
+Prerequisites: Node.js 20+ (built and tested on Node 22) and a PostgreSQL
+server you can reach.
+
+1. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+2. **Create the database** (once, with your own Postgres credentials):
+
+   ```bash
+   psql -U postgres -c "CREATE DATABASE todo_app;"
+   ```
+
+   Tables (`users`, `lists`, `items`) are created automatically the first time
+   the app talks to the database.
+
+3. **Configure environment**
+
+   Copy the example file and point it at your database:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Then edit `.env.local`:
+
+   - `DATABASE_URL` – e.g. `postgresql://postgres:YOUR_PASSWORD@localhost:5432/todo_app`
+   - `JWT_SECRET` – a long random string (`openssl rand -hex 32`)
+
+4. **Run the dev server**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000, sign up, create a list, and add items.
+
+### Production build
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running on a different computer
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install Node.js 20+ and PostgreSQL.
+2. Clone/copy this folder (everything needed is committed except
+   `node_modules` and `.env.local`).
+3. `npm install`
+4. Create an empty `todo_app` database (step 2 above) and set
+   `DATABASE_URL` / `JWT_SECRET` in `.env.local`.
+5. `npm run build && npm start` (or `npm run dev`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Hosting
 
-## Learn More
+A standard Node.js host works: any platform that runs `npm run build` and
+`npm start` (Vercel, Render, Railway, Fly.io, a VPS, Docker, etc.). Provide the
+`DATABASE_URL` and `JWT_SECRET` environment variables pointing at a reachable
+PostgreSQL instance (managed Postgres works fine) and no other setup is needed;
+the schema is applied automatically on first use.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `lib/db.ts` – PostgreSQL pool, idempotent schema bootstrap, query helper.
+- `lib/jwt.ts` – session JWT signing/verification (`jose`, HS256).
+- `lib/auth.ts` – password hashing, session cookie handling, current-user lookup.
+- `proxy.ts` – request proxy (Next.js "middleware" successor) guarding `/lists/*`.
+- `lib/actions/` – server actions for auth and lists/items CRUD.
+- `app/` – routes: `/login`, `/signup`, `/lists`, `/lists/[id]`.
+- `components/` – client components (forms, inline editing, confirm dialogs).
